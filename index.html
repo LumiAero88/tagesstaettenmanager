@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tagesstättenmanager – Prototyp</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      --primary: #438FC5;
+      --light-blue: #B9DDF6;
+      --ice-blue: #EAF6FF;
+      --dark-blue: #173B5E;
+      --white: #FFFFFF;
+      --bg: #F5F9FC;
+      --text-sec: #64748B;
+      --success: #35A76F;
+      --warning: #E9A23B;
+      --error: #DC4545;
+      --border: #E2ECF5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #dbeafe; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 12px; }
+    .phone-frame {
+      width: 100%;
+      max-width: 410px;
+      height: 820px;
+      max-height: 94vh;
+      background: var(--bg);
+      border-radius: 36px;
+      box-shadow: 0 24px 60px rgba(23, 59, 94, 0.25);
+      border: 8px solid #173B5E;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    .header {
+      background: var(--white);
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header-title { font-size: 18px; font-weight: 700; color: var(--dark-blue); }
+    .header-sub { font-size: 12px; font-weight: 600; color: var(--primary); }
+    .content { flex: 1; overflow-y: auto; padding: 16px; }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(23, 59, 94, 0.04);
+    }
+    .btn {
+      width: 100%;
+      background: var(--primary);
+      color: var(--white);
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn:active { opacity: 0.9; }
+    .btn-sec {
+      background: var(--white);
+      color: var(--dark-blue);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: var(--white);
+      color: var(--error);
+      border: 1px solid var(--error);
+    }
+    .input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--dark-blue);
+      margin-bottom: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .tile {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tile-icon { font-size: 22px; }
+    .tile-title { font-size: 14px; font-weight: 700; color: var(--dark-blue); }
+    .badge {
+      display: inline-block;
+      background: #FFF4E5;
+      color: #9A6700;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-top: 6px;
+    }
+    .badge-red { background: #FEE2E2; color: var(--error); }
+    .badge-green { background: #DCFCE7; color: #166534; }
+    .tab-bar {
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding: 8px 6px 10px;
+      justify-content: space-around;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sec);
+      cursor: pointer;
+      padding: 4px 10px;
+    }
+    .tab-btn.active { color: var(--primary); }
+    .bubble {
+      padding: 10px 12px;
+      border-radius: 14px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      max-width: 85%;
+      border: 1px solid var(--border);
+    }
+    .bubble-me { background: var(--ice-blue); margin-left: auto; }
+    .bubble-other { background: var(--white); margin-right: auto; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .stat-box {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .stat-num { font-size: 20px; font-weight: 800; color: var(--dark-blue); }
+    .stat-lbl { font-size: 11px; color: var(--text-sec); }
+    .toast {
+      position: absolute;
+      top: 70px;
+      left: 16px;
+      right: 16px;
+      background: var(--dark-blue);
+      color: white;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      z-index: 99;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .login-wrap { padding: 28px 20px; text-align: center; overflow-y: auto; flex: 1; }
+    .logo-circle {
+      width: 72px; height: 72px; border-radius: 36px;
+      background: var(--ice-blue); color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; margin: 0 auto 12px;
+    }
+    .demo-role-btn {
+      width: 100%;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+    const STORAGE_KEY = 'tagesstaettenmanager_web_demo_v1';
+    const TODAY = new Date().toISOString().split('T')[0];
+
+    const INITIAL_DATA = {
+      groups: [
+        { id: 'g-1', name: 'G1', description: 'Eingangsgruppe (inkl. SVE)', color: '#EAF6FF' },
+        { id: 'g-7', name: 'G7', description: 'Grundschulstufe', color: '#E8F7EE' },
+        { id: 'g-8', name: 'G8', description: 'Grundschulstufe', color: '#FFF4E5' },
+        { id: 'g-m6', name: 'M6', description: 'Mittelstufe', color: '#F3EEFF' },
+        { id: 'g-m7', name: 'M7', description: 'Mittelstufe', color: '#EAF6FF' },
+        { id: 'g-m8', name: 'M8', description: 'Mittelstufe', color: '#FDECEC' },
+        { id: 'g-b2', name: 'B2', description: 'Berufsschulstufe', color: '#FFF7E0' },
+      ],
+      children: [
+        { id: 'c-1', name: 'Mia Müller', groupId: 'g-m7', status: 'anwesend' },
+        { id: 'c-2', name: 'Leon Becker', groupId: 'g-m7', status: 'anwesend' },
+        { id: 'c-3', name: 'Sofie Klein', groupId: 'g-m7', status: 'erwartet' },
+        { id: 'c-4', name: 'Jonas Wolf', groupId: 'g-1', status: 'anwesend' },
+        { id: 'c-5', name: 'Hannah Neumann', groupId: 'g-7', status: 'anwesend' },
+        { id: 'c-6', name: 'Ben Schwarz', groupId: 'g-m8', status: 'erwartet' },
+      ],
+      absences: [],
+      pickupChanges: [
+        { id: 'pk-1', childName: 'Leon Becker', time: '14:30', type: 'Kind wird früher abgeholt', note: 'Zahnarzttermin', acknowledged: false }
+      ],
+      messages: [
+        { id: 'm-1', sender: 'Lukas Schneider (Gruppe M7)', role: 'staff', text: 'Guten Morgen! Bitte denken Sie nächste Woche für unseren Ausflug an festes Schuhwerk und eine Trinkflasche.', time: '08:30' }
+      ],
+      announcements: [
+        { id: 'a-1', title: 'Elternbrief: Sommerfest & Einweihung', body: 'Wir laden Sie herzlich zu unserem Sommerfest mit Fotoausstellung im neuen Bereich ein (14:00 Uhr).', internal: false, confirmed: false },
+        { id: 'a-2', title: 'Interne Dienstbesprechung', body: 'Kommenden Dienstag um 15:30 Uhr im Teamraum.', internal: true, confirmed: false },
+      ],
+      events: [
+        { id: 'e-1', title: 'Fotoausstellung', date: '2025-05-16', time: '14:00 - 17:00', location: 'Neuer Standort', category: 'Fotoausstellung', internal: false },
+        { id: 'e-2', title: 'Teamsitzung (ohne Eltern)', date: '2025-05-20', time: '15:30 - 17:00', location: 'Teamraum', category: 'Teamsitzung', internal: true },
+        { id: 'e-3', title: 'Fortbildung: Unterstützte Kommunikation', date: '2025-05-28', time: '09:00 - 15:00', location: 'Seminarraum A', category: 'Fortbildung', internal: true },
+      ],
+      holidays: [
+        { id: 'h-1', childName: 'Mia Müller', period: 'Pfingstferien (10.–13.06.)', status: 'Eingereicht' }
+      ]
+    };
+
+    const ROLE_META = {
+      parent: { label: 'Elternbereich', name: 'Familie Müller (Demo)', icon: '👨‍👩‍👧' },
+      staff: { label: 'Mitarbeiterbereich', name: 'Anna Weber (Demo)', icon: '👥' },
+      group_lead: { label: 'Gruppenleitung (M7)', name: 'Lukas Schneider (Demo)', icon: '⭐' },
+      admin: { label: 'Tagesstättenleitung', name: 'Sabine Hartmann (Demo)', icon: '🛡️' },
+    };
+
+    function App() {
+      const [data, setData] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          return saved ? JSON.parse(saved) : INITIAL_DATA;
+        } catch {
+          return INITIAL_DATA;
+        }
+      });
+      const [role, setRole] = useState(null);
+      const [tab, setTab] = useState('start');
+      const [toast, setToast] = useState('');
+
+      const [sickNote, setSickNote] = useState('');
+      const [sickType, setSickType] = useState('Krank');
+      const [pickupTime, setPickupTime] = useState('14:30');
+      const [pickupType, setPickupType] = useState('Kind wird früher abgeholt');
+      const [msgText, setMsgText] = useState('');
+
+      useEffect(() => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      }, [data]);
+
+      const notify = (text) => {
+        setToast(text);
+        setTimeout(() => setToast(''), 2500);
+      };
+
+      const resetAll = () => {
+        setData(INITIAL_DATA);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DATA));
+        notify('Demo-Daten zurückgesetzt');
+      };
+
+      if (!role) {
+        return (
+          <div className="phone-frame">
+            <div className="login-wrap">
+              <div className="logo-circle">🤝</div>
+              <h1 style={{ color: '#173B5E', fontSize: 24, marginBottom: 4 }}>Tagesstättenmanager</h1>
+              <p style={{ color: '#64748B', fontSize: 13 }}>Gemeinsam. Informiert. Verbunden.</p>
+              <div className="badge">Interaktiver Browser-Prototyp (Demo-Daten)</div>
+
+              <p style={{ textAlign: 'left', fontWeight: 700, fontSize: 14, color: '#173B5E', margin: '24px 0 10px' }}>
+                Wähle einen Demo-Zugang:
+              </p>
+              {Object.entries(ROLE_META).map(([key, info]) => (
+                <button
+                  key={key}
+                  className="demo-role-btn"
+                  onClick={() => { setRole(key); setTab('start'); }}
+                >
+                  <span style={{ fontSize: 24 }}>{info.icon}</span>
+                  <div>
+                    <div style={{ fontWeight: 700, color: '#173B5E', fontSize: 15 }}>{info.label}</div>
+                    <div style={{ color: '#64748B', fontSize: 12 }}>{info.name}</div>
+                  </div>
+                </button>
+              ))}
+              <p style={{ fontSize: 11, color: '#64748B', marginTop: 18, lineHeight: 1.4 }}>
+                Alle Daten sind fiktiv und werden nur lokal in deinem Browser gespeichert. Keine offizielle Lebenshilfe-App.
+              </p>
+            </div>
+          </div>
+        );
+      }
+
+      const isParent = role === 'parent';
+      const meta = ROLE_META[role];
+      const presentCount = data.children.filter(c => c.status === 'anwesend').length;
+      const absentCount = data.children.filter(c => c.status === 'krank' || c.status === 'abgemeldet').length;
+      const openPickups = data.pickupChanges.filter(p => !p.acknowledged).length;
+
+      const sendSick = () => {
+        setData(prev => ({
+          ...prev,
+          absences: [{ id: Date.now(), childName: 'Mia Müller', type: sickType, date: TODAY, note: sickNote }, ...prev.absences],
+          children: prev.children.map(c => c.id === 'c-1' ? { ...c, status: sickType === 'Krank' ? 'krank' : 'abgemeldet' } : c)
+        }));
+        setSickNote('');
+        notify('Krankmeldung an Gruppe M7 gesendet');
+      };
+
+      const sendPickup = () => {
+        setData(prev => ({
+          ...prev,
+          pickupChanges: [{ id: Date.now(), childName: 'Mia Müller', time: pickupTime, type: pickupType, note: 'Über App', acknowledged: false }, ...prev.pickupChanges]
+        }));
+        notify('Abholzeit-Änderung gespeichert');
+      };
+
+      const sendMessage = () => {
+        if (!msgText.trim()) return;
+        setData(prev => ({
+          ...prev,
+          messages: [...prev.messages, {
+            id: Date.now(),
+            sender: meta.name,
+            role: isParent ? 'parent' : 'staff',
+            text: msgText.trim(),
+            time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
+          }]
+        }));
+        setMsgText('');
+      };
+
+      const toggleStatus = (id) => {
+        const order = ['erwartet', 'anwesend', 'krank', 'abgemeldet', 'frueher_abgeholt'];
+        setData(prev => ({
+          ...prev,
+          children: prev.children.map(c => {
+            if (c.id !== id) return c;
+            const next = order[(order.indexOf(c.status) + 1) % order.length];
+            return { ...c, status: next };
+          })
+        }));
+      };
+
+      return (
+        <div className="phone-frame">
+          {toast && <div className="toast">{toast}</div>}
+
+          <div className="header">
+            <div>
+              <div className="header-sub">{meta.label}</div>
+              <div className="header-title">Tagesstättenmanager</div>
+            </div>
+            <button
+              onClick={() => setRole(null)}
+              style={{ background: '#EAF6FF', color: '#173B5E', border: 'none', padding: '6px 10px', borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
+            >
+              Rolle wechseln
+            </button>
+          </div>
+
+          <div className="content">
+            {tab === 'start' && isParent && (
+              <>
+                <div className="card" style={{ background: '#EAF6FF', borderColor: '#B9DDF6' }}>
+                  <div style={{ fontSize: 18, fontWeight: 700, color: '#173B5E' }}>Hallo, Familie Müller!</div>
+                  <div style={{ fontSize: 13, color: '#64748B', marginTop: 2 }}>Kind: Mia Müller • Gruppe M7</div>
+                </div>
+                <div className="grid-2">
+                  <div className="tile" onClick={() => setTab('messages')}>
+                    <span className="tile-icon">💬</span>
+                    <span className="tile-title">Mitteilungen</span>
+                  </div>
+                  <div className="tile" onClick={() => setTab('more')}>
+                    <span className="tile-icon">🤒</span>
+                    <span className="tile-title">Krankmeldung</span>
+                  </div>
+                  <div className="tile" onClick={() => setTab('more')}>
+                    <span className="tile-icon">🚗</span>
+                    <span className="tile-title">Abholzeit & Fahrt</span>
+                  </div>
+                  <div className="tile" onClick={() => setTab('calendar')}>
+                    <span className="tile-icon">📅</span>
+                    <span className="tile-title">Termine</span>
+                  </div>
+                </div>
+                <div className="card">
+                  <div style={{ fontSize: 12, fontWeight: 700, color: '#438FC5' }}>Elternbriefe</div>
+                  {data.announcements.filter(a => !a.internal).map(a => (
+                    <div key={a.id} style={{ marginTop: 6 }}>
+                      <div style={{ fontWeight: 700, fontSize: 15, color: '#173B5E' }}>{a.title}</div>
+                      <div style={{ fontSize: 13, color: '#64748B', marginTop: 2 }}>{a.body}</div>
+                      <button
+                        className="btn btn-sec"
+                        style={{ marginTop: 8, padding: '8px' }}
+                        onClick={() => {
+                          setData(prev => ({
+                            ...prev,
+                            announcements: prev.announcements.map(x => x.id === a.id ? { ...x, confirmed: true } : x)
+                          }));
+                          notify('Lesebestätigung gespeichert');
+                        }}
+                      >
+                        {a.confirmed ? '✓ Gelesen bestätigt' : 'Als gelesen bestätigen'}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {tab === 'start' && !isParent && (
+              <>
+                <div style={{ fontSize: 18, fontWeight: 700, color: '#173B5E', marginBottom: 10 }}>
+                  Hallo, {meta.name.replace(' (Demo)', '')}!
+                </div>
+                <div className="stats">
+                  <div className="stat-box">
+                    <div className="stat-num" style={{ color: '#35A76F' }}>{presentCount}</div>
+                    <div className="stat-lbl">Anwesend</div>
+                  </div>
+                  <div className="stat-box">
+                    <div className="stat-num" style={{ color: '#DC4545' }}>{absentCount}</div>
+                    <div className="stat-lbl">Abwesend</div>
+                  </div>
+                  <div className="stat-box">
+                    <div className="stat-num" style={{ color: '#E9A23B' }}>{openPickups}</div>
+                    <div className="stat-lbl">Abholzeit</div>
+                  </div>
+                </div>
+                <div className="card">
+                  <div style={{ fontWeight: 700, color: '#173B5E', marginBottom: 6 }}>Krankmeldungen ({data.absences.length})</div>
+                  {data.absences.length === 0 ? (
+                    <div style={{ fontSize: 13, color: '#64748B' }}>Keine neuen Meldungen.</div>
+                  ) : data.absences.map(a => (
+                    <div key={a.id} style={{ fontSize: 13, marginBottom: 6 }}>
+                      <strong>{a.childName}</strong>: {a.type} ({a.date}) {a.note && `– "${a.note}"`}
+                    </div>
+                  ))}
+                </div>
+                <div className="card">
+                  <div style={{ fontWeight: 700, color: '#173B5E', marginBottom: 6 }}>Abholzeiten & Fahrdienst</div>
+                  {data.pickupChanges.map(p => (
+                    <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8 }}>
+                      <div style={{ fontSize: 13 }}>
+                        <strong>{p.childName}</strong>: {p.type} ({p.time})
+                      </div>
+                      <button
+                        onClick={() => setData(prev => ({
+                          ...prev,
+                          pickupChanges: prev.pickupChanges.map(x => x.id === p.id ? { ...x, acknowledged: true } : x)
+                        }))}
+                        style={{ background: p.acknowledged ? '#DCFCE7' : '#EAF6FF', color: p.acknowledged ? '#166534' : '#438FC5', border: 'none', borderRadius: 8, padding: '5px 8px', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}
+                      >
+                        {p.acknowledged ? '✓ Gesehen' : 'OK'}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {tab === 'groups' && !isParent && (
+              <>
+                <h2 style={{ fontSize: 18, color: '#173B5E', marginBottom: 10 }}>Gruppen & Anwesenheit</h2>
+                {data.groups.map(g => {
+                  const kids = data.children.filter(c => c.groupId === g.id);
+                  return (
+                    <div key={g.id} className="card" style={{ background: g.color }}>
+                      <div style={{ fontWeight: 700, color: '#173B5E', marginBottom: 6 }}>{g.name} – {g.description}</div>
+                      {kids.length === 0 && <div style={{ fontSize: 12, color: '#64748B' }}>Keine Demo-Kinder zugeordnet.</div>}
+                      {kids.map(k => (
+                        <div key={k.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                          <span style={{ fontSize: 14 }}>{k.name}</span>
+                          <button
+                            onClick={() => toggleStatus(k.id)}
+                            style={{ background: '#fff', border: '1px solid #cbd5e1', borderRadius: 999, padding: '4px 10px', fontSize: 12, fontWeight: 700, color: '#438FC5', cursor: 'pointer' }}
+                          >
+                            {k.status}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })}
+              </>
+            )}
+
+            {tab === 'calendar' && (
+              <>
+                <h2 style={{ fontSize: 18, color: '#173B5E', marginBottom: 10 }}>Termine & Veranstaltungen</h2>
+                {data.events.filter(e => isParent ? !e.internal : true).map(e => (
+                  <div key={e.id} className="card">
+                    <div style={{ fontSize: 11, fontWeight: 700, color: e.internal ? '#E9A23B' : '#438FC5' }}>
+                      {e.category} {e.internal ? '(Intern)' : ''}
+                    </div>
+                    <div style={{ fontSize: 16, fontWeight: 700, color: '#173B5E', marginTop: 2 }}>{e.title}</div>
+                    <div style={{ fontSize: 13, color: '#64748B', marginTop: 4 }}>{e.date} • {e.time} • {e.location}</div>
+                  </div>
+                ))}
+              </>
+            )}
+
+            {tab === 'messages' && (
+              <>
+                <h2 style={{ fontSize: 18, color: '#173B5E', marginBottom: 10 }}>Digitales Mitteilungsheft (M7)</h2>
+                {data.messages.map(m => (
+                  <div key={m.id} className={`bubble ${(isParent && m.role === 'parent') || (!isParent && m.role !== 'parent') ? 'bubble-me' : 'bubble-other'}`}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: '#438FC5' }}>{m.sender}</div>
+                    <div style={{ marginTop: 2 }}>{m.text}</div>
+                    <div style={{ fontSize: 10, color: '#64748B', marginTop: 4 }}>{m.time}</div>
+                  </div>
+                ))}
+                <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
+                  <input
+                    className="input"
+                    style={{ marginBottom: 0 }}
+                    value={msgText}
+                    onChange={e => setMsgText(e.target.value)}
+                    placeholder="Nachricht schreiben..."
+                  />
+                  <button className="btn" style={{ width: 'auto', marginTop: 0, padding: '0 16px' }} onClick={sendMessage}>
+                    Senden
+                  </button>
+                </div>
+              </>
+            )}
+
+            {tab === 'more' && (
+              <>
+                <h2 style={{ fontSize: 18, color: '#173B5E', marginBottom: 10 }}>Mehr & Aktionen</h2>
+                {isParent && (
+                  <>
+                    <div className="card">
+                      <div style={{ fontWeight: 700, color: '#173B5E', marginBottom: 8 }}>Krankmeldung senden (Mia)</div>
+                      <select value={sickType} onChange={e => setSickType(e.target.value)}>
+                        <option>Krank</option>
+                        <option>Arzttermin</option>
+                        <option>Private Gründe</option>
+                        <option>Sonstiges</option>
+                      </select>
+                      <input className="input" value={sickNote} onChange={e => setSickNote(e.target.value)} placeholder="Kurze Nachricht (optional)" />
+                      <button className="btn" onClick={sendSick}>Krankmeldung absenden</button>
+                    </div>
+                    <div className="card">
+                      <div style={{ fontWeight: 700, color: '#173B5E', marginBottom: 8 }}>Abholzeit / Fahrdienst ändern</div>
+                      <select value={pickupType} onChange={e => setPickupType(e.target.value)}>
+                        <option>Kind wird früher abgeholt</option>
+                        <option>Kind wird später abgeholt</option>
+                        <option>Fahrdienst wird für diesen Tag nicht benötigt</option>
+                      </select>
+                      <input className="input" value={pickupTime} onChange={e => setPickupTime(e.target.value)} placeholder="Uhrzeit z. B. 14:30" />
+                      <button className="btn" onClick={sendPickup}>Änderung mitteilen</button>
+                    </div>
+                  </>
+                )}
+                <div className="card">
+                  <div style={{ fontWeight: 700, color: '#173B5E', marginBottom: 6 }}>Ferientagesstätte</div>
+                  {data.holidays.map(h => (
+                    <div key={h.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13 }}>
+                      <span>{h.childName} • {h.period}</span>
+                      <span className={h.status === 'Bestätigt' ? 'badge badge-green' : 'badge'}>{h.status}</span>
+                    </div>
+                  ))}
+                  {!isParent && (
+                    <button
+                      className="btn btn-sec"
+                      style={{ marginTop: 10 }}
+                      onClick={() => {
+                        setData(prev => ({
+                          ...prev,
+                          holidays: prev.holidays.map(h => ({ ...h, status: 'Bestätigt' }))
+                        }));
+                        notify('Anmeldung bestätigt');
+                      }}
+                    >
+                      Anmeldung bestätigen
+                    </button>
+                  )}
+                </div>
+                <button className="btn btn-sec" onClick={() => setRole(null)}>Abmelden / Rolle wechseln</button>
+                <button className="btn btn-danger" onClick={resetAll}>Demo-Daten zurücksetzen</button>
+              </>
+            )}
+          </div>
+
+          <div className="tab-bar">
+            <button className={`tab-btn ${tab === 'start' ? 'active' : ''}`} onClick={() => setTab('start')}>
+              <span style={{ fontSize: 18 }}>🏠</span>Start
+            </button>
+            {!isParent && (
+              <button className={`tab-btn ${tab === 'groups' ? 'active' : ''}`} onClick={() => setTab('groups')}>
+                <span style={{ fontSize: 18 }}>👥</span>Gruppen
+              </button>
+            )}
+            <button className={`tab-btn ${tab === 'calendar' ? 'active' : ''}`} onClick={() => setTab('calendar')}>
+              <span style={{ fontSize: 18 }}>📅</span>Termine
+            </button>
+            <button className={`tab-btn ${tab === 'messages' ? 'active' : ''}`} onClick={() => setTab('messages')}>
+              <span style={{ fontSize: 18 }}>💬</span>{isParent ? 'Mitteilungen' : 'Postfach'}
+            </button>
+            <button className={`tab-btn ${tab === 'more' ? 'active' : ''}`} onClick={() => setTab('more')}>
+              <span style={{ fontSize: 18 }}>☰</span>Mehr
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
