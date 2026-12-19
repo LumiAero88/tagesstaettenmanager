@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Tagesstättenmanager",
+    "slug": "tagesstaettenmanager",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "tagesstaettenmanager",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F5F9FC"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#438FC5"
+      }
+    },
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}
